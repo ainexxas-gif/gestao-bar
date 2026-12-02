@@ -69,7 +69,14 @@ $('lEsqueci').onclick = async () => {
   const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: BASE });
   lMsg(error ? traduz(error) : `Se o e-mail tiver acesso, chega um link para criar uma nova senha em ${email}.`, error?'err':'ok');
 };
-document.querySelectorAll('[data-sair]').forEach(b => b.onclick = async () => { await sb.auth.signOut(); try{ localStorage.removeItem('black-casa'); }catch(e){} location.replace(BASE); });
+// Sair: apaga a sessão do aparelho mesmo se o servidor não responder (no celular o signOut global às vezes falha e a sessão ficava)
+document.querySelectorAll('[data-sair]').forEach(b => b.onclick = async () => {
+  b.disabled = true;
+  try{ await Promise.race([ sb.auth.signOut({ scope:'local' }), new Promise(r => setTimeout(r, 2500)) ]); }catch(e){}
+  try{ Object.keys(localStorage).filter(k => k.startsWith('sb-') || k === 'black-casa').forEach(k => localStorage.removeItem(k)); }catch(e){}
+  try{ sessionStorage.clear(); }catch(e){}
+  location.replace(BASE);
+});
 
 function mostrarLogin(){
   $('app').hidden=true; $('semAcesso').hidden=true; $('login').hidden=false; document.body.classList.add('no-scroll');
