@@ -38,7 +38,7 @@ const traduz = e => {
   const m = (e && (e.message||e.error_description||String(e))) || 'Erro desconhecido';
   if(/Invalid login credentials/i.test(m)) return 'E-mail ou senha incorretos.';
   if(/Email not confirmed/i.test(m)) return 'Confirme o e-mail pelo link que enviamos antes de entrar.';
-  if(/rate limit|too many/i.test(m)) return 'Muitas tentativas. Espere um minuto e tente de novo.';
+  if(/rate limit|too many|security purposes/i.test(m)) return 'Limite de envios atingido. Espere alguns minutos e tente de novo.';
   if(/Signups not allowed|not found|User not found/i.test(m)) return 'Este e-mail não tem acesso. Peça um convite ao administrador.';
   if(/Password should be/i.test(m)) return 'A senha precisa ter pelo menos 8 caracteres.';
   if(/fetch|network/i.test(m)) return 'Sem conexão com o Supabase. Confira a SUPABASE_URL no config.js e a internet.';
@@ -416,10 +416,11 @@ async function abrirUsuarios(){
     sb.from('perfis').select('*').order('email'), sb.from('acessos').select('*'), sb.from('convites').select('*').order('email')]);
   if(error){ $('uLista').innerHTML = `<div class="aviso err">${esc(traduz(error))}</div>`; return; }
   const ini = s => (s||'?').split(/[\s@.]/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase();
-  $('uLista').innerHTML = `<table class="tb"><thead><tr><th>Pessoa</th>${S.casas.map(c=>`<th>${esc(c.nome)}</th>`).join('')}<th>Superadmin</th></tr></thead><tbody>${(pf||[]).map(p=>`
+  $('uLista').innerHTML = `<table class="tb"><thead><tr><th>Pessoa</th>${S.casas.map(c=>`<th>${esc(c.nome)}</th>`).join('')}<th>Superadmin</th><th></th></tr></thead><tbody>${(pf||[]).map(p=>`
     <tr data-u="${p.user_id}"><td><div class="pessoa"><span class="av">${esc(ini(p.nome||p.email))}</span><span><b>${esc(p.nome||p.email)}${p.user_id===S.user.id?' <span class="tag-s">você</span>':''}</b><small>${esc(p.email)}</small></span></div></td>
     ${S.casas.map(c=>{ if(p.superadmin) return `<td><span class="tag-s">Todas as casas</span></td>`; const a=(ac||[]).find(x=>x.user_id===p.user_id && x.casa_id===c.id); return `<td>${selPapel(a&&a.papel, `data-casa="${c.id}" aria-label="Acesso de ${esc(p.email)} a ${esc(c.nome)}"`)}</td>`; }).join('')}
-    <td><label class="sw"><input type="checkbox" data-super ${p.superadmin?'checked':''} ${p.user_id===S.user.id?'disabled':''} aria-label="Superadmin"><span></span></label></td></tr>`).join('')}</tbody></table>`;
+    <td><label class="sw"><input type="checkbox" data-super ${p.superadmin?'checked':''} ${p.user_id===S.user.id?'disabled':''} aria-label="Superadmin"><span></span></label></td>
+    <td>${p.user_id===S.user.id?'':`<button class="btn mini" type="button" data-link="${esc(p.email)}">Reenviar link</button>`}</td></tr>`).join('')}</tbody></table>`;
   $('uLista').querySelectorAll('tr[data-u]').forEach(tr => {
     const u = tr.dataset.u;
     tr.querySelectorAll('select[data-casa]').forEach(s => s.onchange = async () => {
@@ -431,8 +432,15 @@ async function abrirUsuarios(){
     sw.onchange = async () => { const { error } = await sb.from('perfis').update({ superadmin: sw.checked }).eq('user_id', u); toast(error ? traduz(error) : (sw.checked ? 'Agora é superadmin.' : 'Deixou de ser superadmin.')); abrirUsuarios(); };
   });
   $('cardConv').hidden = !(cv && cv.length);
-  $('uConv').innerHTML = (cv&&cv.length) ? `<table class="tb"><thead><tr><th>E-mail</th><th>Casa</th><th>Acesso</th><th></th></tr></thead><tbody>${cv.map(c=>`<tr><td>${esc(c.email)}</td><td>${esc(S.casas.find(x=>x.id===c.casa_id)?.nome)}</td><td>${c.papel==='admin'?'Admin':'Leitura'}</td><td><button class="btn mini" type="button" data-del="${esc(c.email)}|${c.casa_id}">Cancelar</button></td></tr>`).join('')}</tbody></table>` : '';
+  $('uConv').innerHTML = (cv&&cv.length) ? `<table class="tb"><thead><tr><th>E-mail</th><th>Casa</th><th>Acesso</th><th></th></tr></thead><tbody>${cv.map(c=>`<tr><td>${esc(c.email)}</td><td>${esc(S.casas.find(x=>x.id===c.casa_id)?.nome)}</td><td>${c.papel==='admin'?'Admin':'Leitura'}</td><td style="white-space:nowrap"><button class="btn mini" type="button" data-link="${esc(c.email)}">Reenviar link</button> <button class="btn mini" type="button" data-del="${esc(c.email)}|${c.casa_id}">Cancelar</button></td></tr>`).join('')}</tbody></table>` : '';
+  document.querySelectorAll('#uLista [data-link], #uConv [data-link]').forEach(bt => bt.onclick = () => enviarLink(bt.dataset.link, bt));
   $('uConv').querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { const [e,c]=b.dataset.del.split('|'); await sb.from('convites').delete().eq('email',e).eq('casa_id',+c); abrirUsuarios(); });
+}
+async function enviarLink(email, bt){
+  if(bt){ bt.disabled = true; bt.textContent = 'Enviando…'; }
+  const { error } = await sb.auth.signInWithOtp({ email, options:{ shouldCreateUser:true, emailRedirectTo: BASE } });
+  if(bt){ bt.disabled = false; bt.textContent = error ? 'Reenviar link' : 'Enviado'; }
+  toast(error ? 'Não foi possível enviar: ' + traduz(error) : `Link de acesso enviado para ${email}. Se não chegar, veja o spam.`, 5000);
 }
 $('fConv').addEventListener('submit', async e => {
   e.preventDefault();
@@ -443,7 +451,7 @@ $('fConv').addEventListener('submit', async e => {
   const { data: ja } = await sb.from('perfis').select('user_id').eq('email', email).maybeSingle();
   if(ja){
     for(const r of regras) await sb.from('acessos').upsert({ user_id:ja.user_id, casa_id:r.casa, papel:r.papel });
-    toast('Essa pessoa já tinha conta. Acesso atualizado.');
+    await enviarLink(email);
   } else {
     const { error } = await sb.from('convites').upsert(regras.map(r=>({ email, casa_id:r.casa, papel:r.papel })));
     if(error){ toast(traduz(error)); return; }
