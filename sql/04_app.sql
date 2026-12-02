@@ -51,10 +51,14 @@ returns boolean language sql stable security definer set search_path = '' as $$
       or (select auth.uid()) is null and session_user in ('postgres', 'supabase_admin');
 $$;
 
--- novo usuário no Auth → cria perfil e aplica convites pendentes
+-- Novo usuário no Auth: só entra no painel se tiver convite pendente.
+-- (O projeto do AINEXXAS tem usuários de outros apps; eles NÃO viram perfis aqui.)
 create or replace function paineis.tg_novo_usuario()
 returns trigger language plpgsql security definer set search_path = '' as $$
 begin
+  if new.email is null or not exists (select 1 from paineis.convites c where c.email = lower(new.email)) then
+    return new;
+  end if;
   insert into paineis.perfis (user_id, email, nome)
   values (new.id, lower(new.email), coalesce(new.raw_user_meta_data->>'nome', split_part(new.email, '@', 1)))
   on conflict (user_id) do nothing;
@@ -70,10 +74,29 @@ drop trigger if exists paineis_novo_usuario on auth.users;
 create trigger paineis_novo_usuario after insert on auth.users
 for each row execute function paineis.tg_novo_usuario();
 
--- usuários que já existiam
-insert into paineis.perfis (user_id, email, nome)
-select u.id, lower(u.email), split_part(u.email, '@', 1) from auth.users u
-on conflict (user_id) do nothing;
+-- Chamado pelo site logo depois do login: cria o perfil de quem entrou
+-- e aplica convites feitos depois que a conta já existia.
+create or replace function paineis.garantir_perfil()
+returns void language plpgsql security definer set search_path = '' as $$
+declare v_id uuid := auth.uid(); v_email text;
+begin
+  if v_id is null then return; end if;
+  select lower(u.email) into v_email from auth.users u where u.id = v_id;
+  if v_email is null then return; end if;
+  insert into paineis.perfis (user_id, email, nome)
+  values (v_id, v_email, split_part(v_email, '@', 1))
+  on conflict (user_id) do nothing;
+  insert into paineis.acessos (user_id, casa_id, papel)
+  select v_id, c.casa_id, c.papel from paineis.convites c where c.email = v_email
+  on conflict (user_id, casa_id) do update set papel = excluded.papel;
+  delete from paineis.convites where email = v_email;
+end;
+$$;
+
+-- limpa perfis que uma versão anterior deste script possa ter criado para usuários de outros apps
+delete from paineis.perfis p
+where not p.superadmin
+  and not exists (select 1 from paineis.acessos a where a.user_id = p.user_id);
 
 alter table paineis.perfis   enable row level security;
 alter table paineis.convites enable row level security;
@@ -237,13 +260,18 @@ grant update on paineis.perfis to authenticated;
 grant select, insert, update, delete on paineis.convites, paineis.acessos to authenticated;
 grant all on paineis.perfis, paineis.convites, paineis.agg_hora, paineis.agg_prod_dia,
   paineis.agg_slot, paineis.agg_prod_bloco to service_role;
-revoke all on function paineis.eh_superadmin(), paineis.pode_gravar(smallint), paineis.tg_novo_usuario(),
+revoke all on function paineis.eh_superadmin(), paineis.pode_gravar(smallint), paineis.tg_novo_usuario(), paineis.garantir_perfil(),
   paineis.recalcular(smallint, date, date), paineis.painel(smallint) from anon, public;
-grant execute on function paineis.eh_superadmin(), paineis.pode_gravar(smallint),
+grant execute on function paineis.eh_superadmin(), paineis.pode_gravar(smallint), paineis.garantir_perfil(),
   paineis.recalcular(smallint, date, date), paineis.painel(smallint) to authenticated, service_role;
 
 -- ---------------------------------------------------------------------
--- >>> TROQUE PELO SEU E-MAIL (o mesmo do login no site) e rode de novo
---     depois de criar o seu usuário em Authentication → Users.
+-- >>> TROQUE PELO SEU E-MAIL (o mesmo do login no site).
+--     Crie antes o seu usuário em Authentication → Users → Add user.
+--     Se o e-mail ainda não existir no Auth, esta linha não faz nada: crie e rode de novo.
 -- ---------------------------------------------------------------------
-update paineis.perfis set superadmin = true where email = lower('SEU_EMAIL_AQUI');
+insert into paineis.perfis (user_id, email, nome, superadmin)
+select u.id, lower(u.email), split_part(u.email, '@', 1), true
+from auth.users u
+where lower(u.email) = lower('SEU_EMAIL_AQUI')
+on conflict (user_id) do update set superadmin = true;

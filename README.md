@@ -23,10 +23,14 @@ manifest.webmanifest  permite "Adicionar à tela inicial" no celular
 1. **SQL Editor**: rode `sql/01_schema.sql`, `02_views.sql`, `03_seed.sql` e `04_app.sql`, nessa ordem.
 2. **Project Settings → Data API → Exposed schemas**: adicione `paineis`.
 3. **Authentication → Users → Add user**: crie o seu usuário com e-mail e senha (marque *Auto Confirm User*).
-4. **SQL Editor**: torne-se superadmin (troque o e-mail):
+4. **SQL Editor**: torne-se superadmin (troque o e-mail; é a última instrução do `04_app.sql`):
    ```sql
-   update paineis.perfis set superadmin = true where email = lower('seu@email.com');
+   insert into paineis.perfis (user_id, email, nome, superadmin)
+   select u.id, lower(u.email), split_part(u.email, '@', 1), true
+   from auth.users u where lower(u.email) = lower('seu@email.com')
+   on conflict (user_id) do update set superadmin = true;
    ```
+   Usuários de outros apps do mesmo projeto não aparecem no painel: só entra quem você convidar.
 5. **Authentication → URL Configuration**: em *Site URL* e em *Redirect URLs*, coloque o endereço do site no Render (ex.: `https://gestao-bar.onrender.com`). Sem isso, os links de convite e de troca de senha não voltam para o site.
 6. **Authentication → Sign In / Providers → Email**: deixe *Allow new users to sign up* ligado, porque o convite do site cria a conta da pessoa. Quem se cadastra sozinho entra mas não vê nada até você liberar uma casa.
 

@@ -106,6 +106,7 @@ async function entrar(user){
   S.user = user;
   $('login').classList.add('lg-sai');
   setTimeout(()=>{ $('login').hidden=true; $('login').classList.remove('lg-sai'); document.body.classList.remove('no-scroll'); if(window.mesa3d) window.mesa3d.parar(); }, 700);
+  await sb.rpc('garantir_perfil');
   const [pf, cs, ac] = await Promise.all([
     sb.from('perfis').select('*').eq('user_id', user.id).maybeSingle(),
     sb.from('casas').select('id,slug,nome').order('id'),
