@@ -39,7 +39,8 @@ const traduz = e => {
   if(/rate limit|too many/i.test(m)) return 'Muitas tentativas. Espere um minuto e tente de novo.';
   if(/Signups not allowed|not found|User not found/i.test(m)) return 'Este e-mail não tem acesso. Peça um convite ao administrador.';
   if(/Password should be/i.test(m)) return 'A senha precisa ter pelo menos 8 caracteres.';
-  if(/fetch|network/i.test(m)) return 'Sem conexão com o servidor. Verifique a internet.';
+  if(/fetch|network/i.test(m)) return 'Sem conexão com o Supabase. Confira a SUPABASE_URL no config.js e a internet.';
+  if(/Invalid API key|apikey|JWT/i.test(m)) return 'A chave do config.js foi recusada. Use a chave anon public (aba Legacy API Keys).';
   return m;
 };
 $('lVer').onclick = () => { const i=$('lSenha'); const v=i.type==='password'; i.type=v?'text':'password'; $('lVer').textContent=v?'ocultar':'mostrar'; };
@@ -50,7 +51,7 @@ $('fLogin').addEventListener('submit', async e => {
   $('lEntrar').disabled=true; lMsg('Entrando…');
   const { data, error } = await sb.auth.signInWithPassword({ email, password: senha });
   $('lEntrar').disabled=false;
-  if(error){ lMsg(traduz(error), 'err'); return; }
+  if(error){ lMsg(traduz(error), 'err'); console.warn('login', error); return; }
   lMsg('');
   if(window.mesa3d) window.mesa3d.tacadaFinal();
   setTimeout(()=>entrar(data.user), 650);
@@ -112,7 +113,18 @@ async function entrar(user){
     sb.from('casas').select('id,slug,nome').order('id'),
     sb.from('acessos').select('casa_id,papel').eq('user_id', user.id),
   ]);
-  if(cs.error){ toast(traduz(cs.error), 6000); }
+  if(cs.error){
+    const m = (cs.error.message||'') + ' ' + (cs.error.code||'');
+    $('semAcessoTxt').innerHTML = /PGRST106|schema must be one of|Invalid schema/i.test(m)
+      ? 'O login funcionou, mas o banco não está liberado para o site. No Supabase, vá em <b>Project Settings → Data API → Exposed schemas</b>, adicione <b>paineis</b> e salve.'
+      : /permission denied/i.test(m)
+      ? 'O login funcionou, mas faltam permissões no banco. Rode de novo os scripts 01 a 04 no SQL Editor.'
+      : /JWT|apikey|API key/i.test(m)
+      ? 'O login funcionou, mas a chave do <b>config.js</b> foi recusada. Use a chave <b>anon public</b> da aba Legacy API Keys.'
+      : 'O banco respondeu com erro: ' + esc(cs.error.message || m);
+  } else if(!(cs.data||[]).length){
+    $('semAcessoTxt').innerHTML = `Login feito como <b>${esc(user.email)}</b>, mas nenhuma casa está liberada para esta conta. Se você é o dono do painel, rode no SQL Editor a última instrução do <b>04_app.sql</b> com este e-mail para virar superadmin.`;
+  }
   S.perfil = pf.data || { email:user.email, nome:(user.email||'').split('@')[0], superadmin:false };
   S.casas = cs.data || [];
   S.papel = {}; (ac.data||[]).forEach(a => S.papel[a.casa_id] = a.papel);
