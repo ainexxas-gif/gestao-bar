@@ -115,9 +115,9 @@ body.no-scroll{ overflow:hidden; }
 .casa-sel{ border:0; background:none; padding:4px 6px 4px 4px; border-radius:12px; display:inline-flex; align-items:center; gap:10px; cursor:pointer; text-align:left; color:var(--ink); }
 .casa-sel:hover{ background:var(--surface-2); }
 .casa-sel .mono{ width:32px; height:32px; border-radius:50%; display:grid; place-items:center; background:var(--ink); color:var(--bg);
-  font-family:"Instrument Serif", Georgia, serif; font-size:18px; line-height:1; flex:none; }
+  font-family:var(--f-display); font-weight:800; font-size:17px; line-height:1; flex:none; }
 .casa-txt small{ display:block; font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-3); font-weight:600; line-height:1.2; }
-.casa-txt b{ display:block; font-family:"Instrument Serif", Georgia, serif; font-weight:400; font-size:20px; line-height:1.05; white-space:nowrap; }
+.casa-txt b{ display:block; font-family:var(--f-display); font-weight:800; font-size:21px; line-height:1; letter-spacing:.02em; text-transform:uppercase; white-space:nowrap; }
 .casa-sel svg{ width:12px; height:12px; fill:none; stroke:var(--ink-3); stroke-width:2; }
 .casa-sel[disabled]{ cursor:default; } .casa-sel[disabled] svg{ display:none; } .casa-sel[disabled]:hover{ background:none; }
 .pop{ position:absolute; top:calc(100% + 10px); background:var(--surface); border:1px solid var(--line); border-radius:14px; box-shadow:0 24px 60px rgba(0,0,0,.16); padding:6px; min-width:230px; z-index:40; }
@@ -125,7 +125,7 @@ body.no-scroll{ overflow:hidden; }
 .pop button:hover{ background:var(--surface-2); }
 .pop .quem{ padding:8px 10px 10px; border-bottom:1px solid var(--line); margin-bottom:4px; font-size:12px; color:var(--ink-3); }
 .pop .quem b{ display:block; color:var(--ink); font-size:14px; }
-.pop .mono{ width:28px; height:28px; border-radius:50%; display:grid; place-items:center; background:var(--surface-2); font-family:"Instrument Serif", Georgia, serif; font-size:16px; flex:none; }
+.pop .mono{ width:28px; height:28px; border-radius:50%; display:grid; place-items:center; background:var(--surface-2); font-family:var(--f-display); font-weight:800; font-size:15px; flex:none; }
 .pop button[aria-current="true"]{ font-weight:700; } .pop button[aria-current="true"] .mono{ background:var(--ink); color:var(--bg); }
 .atabs{ display:flex; gap:2px; flex:1; min-width:0; overflow-x:auto; scrollbar-width:none; justify-content:center; }
 .atabs::-webkit-scrollbar{ display:none; }
@@ -145,7 +145,7 @@ body.no-scroll{ overflow:hidden; }
   .atabs{ display:none; }
   .ah-marca .app-nome, .ah-div{ display:none; }
   .ah-in{ gap:10px; }
-  .casa-txt b{ font-size:18px; }
+  .casa-txt b{ font-size:19px; }
   .bnav{ display:flex; position:fixed; left:0; right:0; bottom:0; z-index:30; background:color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
     border-top:1px solid var(--line); padding:6px 6px max(6px, env(safe-area-inset-bottom)); justify-content:space-around; }
   .bnav button{ flex:1; border:0; background:none; display:flex; flex-direction:column; align-items:center; gap:2px; font-size:10.5px; font-weight:600; color:var(--ink-3); padding:6px 2px; border-radius:10px; cursor:pointer; }
@@ -157,7 +157,7 @@ body.no-scroll{ overflow:hidden; }
 
 /* ---------------- estados ---------------- */
 .estado{ min-height:60vh; display:grid; place-items:center; text-align:center; padding:40px 16px; }
-.estado h2{ font-family:var(--f-display); font-weight:400; font-size:36px; margin:6px 0 6px; letter-spacing:-.01em; }
+.estado h2{ font-family:var(--f-display); font-weight:800; font-size:34px; text-transform:uppercase; margin:6px 0 6px; }
 .estado p{ color:var(--ink-3); max-width:46ch; margin:0 auto 16px; }
 .spin{ width:38px; height:38px; margin:0 auto 14px; border-radius:50%; border:2px solid var(--line-2); border-top-color:var(--accent); animation:gira .9s linear infinite; }
 .spin.parado{ animation:none; border-color:var(--line-2); position:relative; }
@@ -173,7 +173,7 @@ body.no-scroll{ overflow:hidden; }
 /* ---------------- seções do app (importar / usuários) ---------------- */
 .sec-app{ padding-block:22px 10px; display:flex; flex-direction:column; gap:16px; }
 .sec-app .tit{ display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; }
-.sec-app .tit b{ font-family:var(--f-display); font-weight:400; font-size:clamp(32px,3.8vw,44px); line-height:1; letter-spacing:-.015em; }
+.sec-app .tit b{ font-family:var(--f-display); font-weight:800; font-size:clamp(30px,3.6vw,40px); text-transform:uppercase; line-height:1; }
 .sec-app .tit span{ color:var(--ink-3); font-size:13px; }
 .card{ background:var(--surface); border:1px solid var(--line); border-radius:var(--r); padding:20px 22px; display:flex; flex-direction:column; gap:14px; min-width:0; }
 .card h3{ margin:0; font-size:16px; } .card p.sub{ margin:4px 0 0; color:var(--ink-3); font-size:12.5px; }
@@ -216,13 +216,3 @@ table.tb tr:hover td{ background:var(--surface-2); }
 @media (max-width:820px){ #toast{ bottom:calc(90px + env(safe-area-inset-bottom)); } }
 .mostra-anim{ animation:entra .5s cubic-bezier(.2,.8,.2,1) both; }
 @keyframes entra{ from{ opacity:0; transform:translateY(10px);} to{ opacity:1; transform:none; } }
-
-/* ---------------- tipografia: serifada nos títulos e números ---------------- */
-:root{ --f-display:"Instrument Serif", Georgia, "Times New Roman", serif; }
-.ph h2, .sec-h h3, #tab-ger .eyebrow b, .eyebrow b{ text-transform:none !important; font-weight:400 !important; letter-spacing:-.01em !important; }
-.ph h2{ font-size:28px !important; }
-.sec-h h3, #tab-ger .eyebrow b{ font-size:clamp(32px,3.8vw,44px) !important; }
-.kpi .val, #tab-ger .kpi .val, .mc .amt, #tab-ger .mc .amt, .pc b, #tab-ger .pc b, .turno b, .peaks b, .resumo b, #tab-ger .total b, .be b, .mini b, .gapnum b{ font-weight:400 !important; letter-spacing:-.01em; }
-.kpi .val{ font-size:clamp(32px,3.2vw,42px) !important; }
-.top .rk{ font-weight:400; }
-#tab-ger .verdict h2{ font-family:var(--f-display); font-weight:400; font-size:clamp(26px,2.8vw,34px); line-height:1.15; letter-spacing:-.01em; }
