@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Black · Painel de gestão</title>
+<meta name="description" content="Painel de vendas do Black e do Seven Lounge">
+<meta name="theme-color" content="#0b0a09">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="css/painel.css">
+<link rel="stylesheet" href="css/app.css">
+<script>try{const t=localStorage.getItem('black-tema'); if(t) document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body>
+
+<!-- ================= LOGIN ================= -->
+<div id="login" class="lg-wrap" hidden>
+  <canvas id="mesa3d" aria-label="Mesa de sinuca em 3D. Clique na mesa para dar a tacada."></canvas>
+  <div class="lg-veu"></div>
+  <div class="lg-in">
+    <section class="lg-txt">
+      <div class="lg-marca">Black<span>.</span></div>
+      <span class="lg-eyebrow">Black Ball Sinuca · Painel de gestão</span>
+      <h1>A noite inteira<br>em números.</h1>
+      <p class="lg-lead">Venda, público, ticket e o que acontece hora a hora no salão. Black e Seven Lounge num lugar só.</p>
+      <form class="lg-card" id="fLogin" novalidate>
+        <label for="lEmail">E-mail<input id="lEmail" type="email" autocomplete="username" required placeholder="voce@email.com"></label>
+        <label for="lSenha">Senha<span class="lg-senha"><input id="lSenha" type="password" autocomplete="current-password" placeholder="Sua senha"><button type="button" id="lVer" aria-label="Mostrar senha">mostrar</button></span></label>
+        <button class="lg-btn" id="lEntrar" type="submit">Entrar</button>
+        <div class="lg-links"><button type="button" id="lLink">Receber link de acesso por e-mail</button><button type="button" id="lEsqueci">Esqueci minha senha</button></div>
+        <p class="lg-msg" id="lMsg" role="status" aria-live="polite"></p>
+      </form>
+      <p class="lg-dica"><i></i>Clique na mesa para dar a tacada</p>
+    </section>
+    <aside class="lg-chips" aria-hidden="true">
+      <div class="lg-chip lg-c1"><span class="ic8"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></span><span><b>Placar do mês</b><small>venda, público e ticket</small></span></div>
+      <div class="lg-chip lg-c2"><span class="ic8"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span><b>Mapa da noite</b><small>quando o bar mais pressiona</small></span></div>
+      <div class="lg-chip lg-c3"><span class="ic8"><svg viewBox="0 0 24 24"><path d="M7 20V10M12 20V4M17 20v-8"/><path d="M3 20h18"/></svg></span><span><b>Por que o mês foi assim</b><small>calendário, público e ticket</small></span></div>
+      <div class="lg-chip lg-c4"><span class="ic8"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M14.5 9a2.5 2.5 0 0 0-2.5-1.5c-1.7 0-2.8.9-2.8 2.1 0 2.9 5.6 1.6 5.6 4.6 0 1.2-1.2 2.3-2.8 2.3a2.8 2.8 0 0 1-2.7-1.7M12 6v1.5M12 16.5V18"/></svg></span><span><b>Dinheiro na mesa</b><small>o que dava para ter vendido</small></span></div>
+    </aside>
+  </div>
+</div>
+
+<!-- ================= SEM ACESSO ================= -->
+<div id="semAcesso" class="estado" hidden>
+  <div><div class="bola8"></div><h2>Acesso ainda não liberado</h2><p id="semAcessoTxt">Sua conta foi criada, mas nenhuma casa foi liberada para você. Peça ao administrador do painel.</p><button class="btn" type="button" data-sair>Sair</button></div>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="app" hidden>
+  <header class="ah">
+    <div class="ah-in">
+      <div class="ah-l">
+        <span class="ah-marca">Black<span>.</span></span>
+        <button class="casa-sel" id="casaSel" type="button" aria-haspopup="true" aria-expanded="false"><i></i><span id="casaNome">…</span><svg viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3"/></svg></button>
+        <div class="pop" id="casaPop" hidden></div>
+      </div>
+      <nav class="atabs" id="atabs" role="tablist" aria-label="Seções">
+        <button class="atab" role="tab" type="button" data-v="gerencial">Gerencial</button>
+        <button class="atab" role="tab" type="button" data-v="geral">Comparativo</button>
+        <button class="atab" role="tab" type="button" data-v="analises">Análises</button>
+        <button class="atab" role="tab" type="button" data-v="importar" hidden>Importar</button>
+        <button class="atab" role="tab" type="button" data-v="usuarios" hidden>Usuários</button>
+      </nav>
+      <div class="ah-r">
+        <button class="hbtn" id="btnTema" type="button" aria-label="Alternar tema claro e escuro" title="Tema"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+        <button class="hbtn avatar" id="btnUser" type="button" aria-haspopup="true" aria-expanded="false" title="Minha conta">··</button>
+        <div class="pop" id="userPop" hidden>
+          <div class="quem"><b id="uNome"></b><span id="uEmail"></span></div>
+          <button type="button" id="btnSenha">Definir ou trocar senha</button>
+          <button type="button" data-sair>Sair</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="carregando" class="estado"><div><div class="bola8 gira"></div><h2>Arrumando a mesa</h2><p id="carregandoTxt">Carregando as vendas…</p></div></div>
+    <div id="vazio" class="estado" hidden><div><div class="bola8"></div><h2>Nenhuma venda ainda</h2><p id="vazioTxt">Esta casa ainda não tem vendas importadas.</p><button class="btn ouro" type="button" id="vazioImp" hidden>Importar vendas</button></div></div>
+
+    <div id="paineis" hidden>
+  <div id="tab-ger">
+    <div class="rail"><div class="rail-inner">
+      <div class="fgroup"><label>Ano</label><div class="seg" id="g-year"></div></div>
+      <div class="fgroup"><label>Período</label><div class="chips" id="g-per"></div></div>
+      <span class="note" id="g-note" style="margin-left:auto"></span>
+    </div></div>
+
+    <section class="verdict">
+      <h2 id="g-head"></h2>
+      <ul id="g-bul"></ul>
+    </section>
+
+    <div class="eyebrow"><b>Placar</b><span id="g-sb-sub"></span></div>
+    <section class="kpis" id="g-kpis"></section>
+
+    <div class="eyebrow"><b>Por que foi assim</b><span id="g-why-sub"></span></div>
+    <div class="sec" id="g-why">
+      <section class="panel s12" id="g-why-e" hidden><p class="empty" id="g-why-msg"></p></section>
+      <section class="panel s7 gw">
+        <div class="ph"><div><h3 id="g-wf-h">Do ano passado até agora</h3><p>A diferença de venda separada em três efeitos: o calendário (quantas noites de cada dia da semana o período teve), o público e o ticket. O eixo não começa no zero.</p></div></div>
+        <div class="chart" id="g-wf"></div>
+        <p class="prose" id="g-wf-t"></p>
+      </section>
+      <section class="panel s5 gw">
+        <div class="ph"><div><h3>O calendário</h3><p>Noites abertas por dia da semana.</p></div></div>
+        <div class="scroll-x"><table class="cal2" id="g-cal"></table></div>
+        <div class="ph"><div><h3>Onde a venda mudou</h3><p>Diferença de cada área contra o período de comparação.</p></div></div>
+        <div class="chart" id="g-cat"></div>
+      </section>
+    </div>
+
+    <div class="eyebrow"><b>Projeções de 2026</b><span id="g-proj-sub"></span></div>
+    <div class="sec">
+      <section class="panel s12">
+        <div class="proj" id="g-proj"></div>
+        <div class="lg"><span><i style="background:var(--y25)"></i>2025</span><span><i style="background:var(--y26)"></i>2026 realizado</span><span><i style="background:color-mix(in srgb,var(--y26) 30%,transparent);outline:1px dashed var(--y26)"></i>2026 projetado</span><span><i class="ln" style="background:var(--ink-3)"></i>faixa entre cenário conservador e otimista</span></div>
+        <div class="chart scroll-x" id="g-pchart"></div>
+        <p class="prose" id="g-proj-t"></p>
+      </section>
+    </div>
+
+    <div class="eyebrow"><b>Dinheiro na mesa</b><span id="g-money-sub"></span></div>
+    <div class="total" id="g-money-total"></div>
+    <section class="money" id="g-money"></section>
+  </div>
+  <div id="tab-geral" hidden>
+  <div class="rail" id="rail">
+    <div class="rail-inner">
+      <div class="fgroup"><label>Meses</label><div class="chips" id="f-months"></div></div>
+      <div class="fgroup"><label>Dia</label><div class="chips" id="f-wds"></div></div>
+      <div class="fgroup"><label>Turno</label><div class="seg" id="f-turno"></div></div>
+      <div class="fgroup"><label>Categorias</label><div class="chips" id="f-groups"></div></div>
+      <button class="reset" id="reset" type="button">Limpar filtros</button>
+    </div>
+  </div>
+
+  <section class="kpis" id="kpis"></section>
+  <section class="reads" id="reads"></section>
+
+  <div class="grid">
+    <section class="panel s12">
+      <div class="ph">
+        <div><h2>Mês a mês</h2><p id="m-sub">Cada mês de 2026 ao lado do mesmo mês de 2025. O percentual acima de cada par é a evolução.</p></div>
+        <div class="seg" id="m-metric"></div>
+      </div>
+      <div class="chart" id="c-month"></div>
+    </section>
+
+    <section class="panel s5">
+      <div class="ph"><div><h2>Mix de categorias</h2><p>Barra = 2026, traço = 2025 no mesmo período. Clique para isolar uma categoria.</p></div></div>
+      <div class="cats" id="cats"></div>
+    </section>
+
+    <section class="panel s7">
+      <div class="ph"><div><h2>Evolução por categoria</h2><p>Variação de cada mês de 2026 contra o mesmo mês de 2025. Passe o mouse para ver os valores.</p></div></div>
+      <div class="scroll-x"><table class="mx" id="mx"></table></div>
+    </section>
+
+    <section class="panel s8">
+      <div class="ph">
+        <div><h2>Mapa da noite</h2><p id="h-sub">Média por noite, por dia da semana e hora. A noite vai até as 5h e conta para o dia em que começou.</p></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg" id="h-metric"></div><div class="seg" id="h-year"></div></div>
+      </div>
+      <div class="scroll-x"><div class="heat" id="heat"></div></div>
+      <div class="ramp"><span>menos</span><span class="rb" id="ramp"></span><span>mais</span><span id="ramp-max" class="num"></span></div>
+    </section>
+
+    <section class="panel s4">
+      <div class="ph"><div><h2>Chegada dos clientes</h2><p>Média de entradas por noite em cada hora. Abertura vai até 19h59; fechamento a partir das 20h.</p></div></div>
+      <div class="chart" id="c-arr"></div>
+      <div class="turno" id="turno"></div>
+    </section>
+
+    <section class="panel s5">
+      <div class="ph"><div><h2>Dias da semana</h2><p>Faturamento médio por noite aberta.</p></div></div>
+      <div class="chart" id="c-wd"></div>
+    </section>
+
+    <section class="panel s7">
+      <div class="ph">
+        <div><h2>Calendário</h2><p>Faturamento de cada noite. Dias fora do filtro ficam apagados.</p></div>
+        <div class="seg" id="cal-year"></div>
+      </div>
+      <div class="scroll-x"><div class="calwrap"><div class="calwd" id="calwd"></div><div class="cal" id="cal"></div></div></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:4px 28px" id="tops"></div>
+    </section>
+
+    <section class="panel s12">
+      <div class="ph">
+        <div><h2>Produtos</h2><p id="p-sub">Ranking no período filtrado. A variação compara com os mesmos meses de 2025. O filtro de turno não se aplica aqui.</p></div>
+        <div class="ptools"><input class="search" id="psearch" type="search" placeholder="Buscar produto…" aria-label="Buscar produto"></div>
+      </div>
+      <div class="scroll-x"><table class="pt" id="ptable"></table></div>
+      <button class="more" id="pmore" type="button">Mostrar mais</button>
+    </section>
+  </div>
+
+
+  </div>
+  <div id="tab-ana" hidden>
+    <div class="rail"><div class="rail-inner">
+      <div class="fgroup"><label>Ano</label><div class="seg" id="a-year"></div></div>
+      <div class="fgroup"><label>Dia</label><div class="chips" id="a-wds"></div></div>
+      <span class="note" id="a-n" style="margin-left:auto"></span>
+    </div></div>
+    <section class="reads" id="a-reads"></section>
+    <div class="grid">
+      <div class="sec-h"><h3>Couvert × clientes</h3><p>Por que algumas noites cheias rendem pouco couvert? O couvert é lançado quando o cliente fecha a conta, então o horário dele mostra quando as pessoas vão embora.</p></div>
+      <section class="panel s7">
+        <div class="ph"><div><h2>Cada noite</h2><p>Clientes que entraram × couverts cobrados. Pontos abaixo da linha de 50% são noites em que menos da metade pagou.</p></div><div class="lg" id="a-scatter-lg"></div></div>
+        <div class="chart" id="a-scatter"></div>
+      </section>
+      <section class="panel s5">
+        <div class="ph"><div><h2>Quem chega cedo</h2><p>Percentual que pagou couvert, agrupando as noites pela parcela de clientes que entrou antes das 20h.</p></div></div>
+        <div class="chart" id="a-early"></div>
+      </section>
+      <section class="panel s7">
+        <div class="ph"><div><h2>Chegada × saída</h2><p>Média por noite a cada 30 minutos. A curva de couvert mostra quando quem paga couvert fecha a conta.</p></div></div>
+        <div class="chart" id="a-flow"></div>
+      </section>
+      <section class="panel s5">
+        <div class="ph"><div><h2>Quanto ficou na mesa</h2><p>Estimativa do couvert que deixou de entrar, e as noites com maior diferença.</p></div></div>
+        <div id="a-gap" style="display:flex;flex-direction:column;gap:14px"></div>
+      </section>
+
+      <div class="sec-h"><h3>Operação</h3><p>Em que horário cada área fica mais pressionada e o que mais sai em cada faixa da noite. Use para escalar equipe e preparar estoque.</p></div>
+      <section class="panel s12">
+        <div class="ph">
+          <div><h2 id="a-press-h">Pressão no bar</h2><p>Média de vendas por noite em cada janela de 30 minutos. O quadrado contornado é o pico da semana.</p></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg" id="a-cat"></div><div class="seg" id="a-hm"></div></div>
+        </div>
+        <div class="scroll-x"><div class="heat" id="a-heat"></div></div>
+        <div class="ramp"><span>menos</span><span class="rb" id="a-ramp"></span><span>mais</span><span id="a-ramp-max" class="num"></span></div>
+        <div class="peaks" id="a-peaks"></div>
+      </section>
+      <section class="panel s12">
+        <div class="ph"><div><h2>O que sai em cada faixa</h2><p>Produtos mais vendidos da categoria escolhida acima, em itens por noite.</p></div></div>
+        <div class="blocks" id="a-blocks"></div>
+      </section>
+      <section class="panel s7">
+        <div class="ph"><div><h2>O ritmo de cada área</h2><p>Parcela das vendas de cada categoria em cada janela de 30 minutos.</p></div><div class="lg" id="a-shape-lg"></div></div>
+        <div class="chart" id="a-shape"></div>
+      </section>
+      <section class="panel s5">
+        <div class="ph"><div><h2>Picos e horários</h2><p>Quando cada área atinge o máximo e quando já vendeu metade da noite.</p></div></div>
+        <div class="scroll-x"><table class="st" id="a-shape-t"></table></div>
+      </section>
+
+      <div class="sec-h"><h3>Estratégia</h3><p>Casa cheia derruba o consumo? Vale ficar aberto até tarde?</p></div>
+      <section class="panel s7">
+        <div class="ph"><div><h2>Lotação × ticket</h2><p>Cada ponto é uma noite. A linha clara liga o ticket mediano de cada faixa de lotação.</p></div></div>
+        <div class="chart" id="a-crowd"></div>
+        <p class="crowd-t" id="a-crowd-t"></p>
+      </section>
+      <section class="panel s5">
+        <div class="ph"><div><h2>Fim de noite</h2><p>Faturamento médio por noite depois das 2h, por dia da semana.</p></div><div class="lg" id="a-late-lg"></div></div>
+        <div id="a-late"></div>
+      </section>
+    </div>
+  </div>
+
+    </div>
+
+    <!-- ================= IMPORTAR ================= -->
+    <section id="tab-importar" class="sec-app" hidden>
+      <div class="tit"><b>Importar vendas</b><span>Excel do PDV ou CSV. O período do arquivo substitui o que já existe no banco.</span></div>
+      <div class="card">
+        <div class="campos">
+          <label for="impCasa">Casa<select id="impCasa"></select></label>
+          <label for="impSistema">Sistema<select id="impSistema"><option value="pdv">PDV (venda por item)</option><option value="casa_fixa">Casa Fixa (comanda)</option></select></label>
+        </div>
+        <label class="drop" id="impDrop" for="impArq"><b>Escolha ou arraste o arquivo</b>Excel (.xlsx, .xls) ou CSV. Para a carga dos anos inteiros, use os CSV preparados.<input id="impArq" type="file" accept=".xlsx,.xls,.csv" hidden></label>
+        <div id="impPrev" hidden></div>
+      </div>
+      <div class="card">
+        <div><h3>Produtos sem categoria</h3><p class="sub">Produtos novos entram como "Sem categoria". Defina a categoria e clique em salvar para o painel ser recalculado.</p></div>
+        <div id="impProd"></div>
+      </div>
+      <div class="card">
+        <div><h3>Últimas importações</h3></div>
+        <div class="scroll-x" id="impHist"></div>
+      </div>
+    </section>
+
+    <!-- ================= USUÁRIOS ================= -->
+    <section id="tab-usuarios" class="sec-app" hidden>
+      <div class="tit"><b>Usuários</b><span>Quem acessa o painel e o que cada pessoa vê.</span></div>
+      <div class="card">
+        <div><h3>Convidar pessoa</h3><p class="sub">A pessoa recebe um link no e-mail para entrar. Depois ela pode criar uma senha no menu da conta.</p></div>
+        <form class="campos" id="fConv">
+          <label for="cEmail" style="flex:1 1 240px">E-mail<input id="cEmail" type="email" required placeholder="pessoa@email.com"></label>
+          <label for="cNome" style="flex:1 1 160px">Nome<input id="cNome" type="text" placeholder="Opcional"></label>
+          <span id="cCasas" class="campos"></span>
+          <button class="btn ouro" type="submit">Enviar convite</button>
+        </form>
+      </div>
+      <div class="card">
+        <div><h3>Pessoas com acesso</h3><p class="sub"><b>Leitura</b> vê os painéis. <b>Admin</b> também importa vendas. <b>Superadmin</b> vê todas as casas e gerencia usuários.</p></div>
+        <div class="scroll-x" id="uLista"></div>
+      </div>
+      <div class="card" id="cardConv" hidden>
+        <div><h3>Convites pendentes</h3><p class="sub">Acesso combinado para quem ainda não entrou pela primeira vez.</p></div>
+        <div class="scroll-x" id="uConv"></div>
+      </div>
+    </section>
+
+    <footer>
+      <span>Vendas do PDV de cada casa, gravadas no Supabase.</span>
+      <span>Clientes = ENTRADA registrada na portaria.</span>
+      <span>Vendas entre 0h e 5h59 contam para a noite anterior.</span>
+      <span id="atualizado"></span>
+    </footer>
+  </main>
+
+  <nav class="bnav" id="bnav" aria-label="Seções">
+    <button type="button" data-v="gerencial"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>Gerencial</button>
+    <button type="button" data-v="geral"><svg viewBox="0 0 24 24"><path d="M7 20V10M12 20V4M17 20v-8"/><path d="M3 20h18"/></svg>Comparativo</button>
+    <button type="button" data-v="analises"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Análises</button>
+    <button type="button" data-v="importar" hidden><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Importar</button>
+    <button type="button" data-v="usuarios" hidden><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.6-5.5 6.5-5.5s5.5 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.8.8 3 2.6 3.5 5.2"/></svg>Usuários</button>
+  </nav>
+</div>
+
+<!-- senha -->
+<div class="modal" id="mSenha" hidden>
+  <form class="card" id="fSenha">
+    <div><h3 id="mSenhaT">Crie sua senha</h3><p class="sub">Mínimo de 8 caracteres. Depois você entra com e-mail e senha.</p></div>
+    <div class="campos" style="flex-direction:column;align-items:stretch">
+      <label for="sNova">Nova senha<input id="sNova" type="password" autocomplete="new-password" minlength="8" required></label>
+      <label for="sConf">Repita a senha<input id="sConf" type="password" autocomplete="new-password" minlength="8" required></label>
+    </div>
+    <p class="lg-msg err" id="sMsg" style="color:var(--bad)"></p>
+    <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" type="button" id="sDepois">Agora não</button><button class="btn pri" type="submit">Salvar senha</button></div>
+  </form>
+</div>
+<div id="tip" role="tooltip"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+<script src="config.js"></script>
+<script src="js/dados.js"></script>
+<script src="js/painel.js"></script>
+<script src="js/login3d.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
