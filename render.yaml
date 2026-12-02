@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: black-painel
+    name: gestao-bar
     runtime: static
     staticPublishPath: .
     headers:

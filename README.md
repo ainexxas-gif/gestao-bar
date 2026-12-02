@@ -27,7 +27,7 @@ manifest.webmanifest  permite "Adicionar à tela inicial" no celular
    ```sql
    update paineis.perfis set superadmin = true where email = lower('seu@email.com');
    ```
-5. **Authentication → URL Configuration**: em *Site URL* e em *Redirect URLs*, coloque o endereço do site no Render (ex.: `https://black-painel.onrender.com`). Sem isso, os links de convite e de troca de senha não voltam para o site.
+5. **Authentication → URL Configuration**: em *Site URL* e em *Redirect URLs*, coloque o endereço do site no Render (ex.: `https://gestao-bar.onrender.com`). Sem isso, os links de convite e de troca de senha não voltam para o site.
 6. **Authentication → Sign In / Providers → Email**: deixe *Allow new users to sign up* ligado, porque o convite do site cria a conta da pessoa. Quem se cadastra sozinho entra mas não vê nada até você liberar uma casa.
 
 ## 2. Configuração do site
