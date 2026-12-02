@@ -3,18 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Black · Painel de gestão</title>
-<meta name="description" content="Painel de vendas do Black e do Seven Lounge">
+<title>Gestão Bar</title>
+<meta name="description" content="Gestão de bares e casas noturnas">
 <meta name="theme-color" content="#0b0a09">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Black">
+<meta name="apple-mobile-web-app-title" content="Gestão Bar">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="css/painel.css">
 <link rel="stylesheet" href="css/app.css">
 <script>try{const t=localStorage.getItem('black-tema'); if(t) document.documentElement.dataset.theme=t;}catch(e){}</script>
@@ -22,36 +22,63 @@
 <body>
 
 <!-- ================= LOGIN ================= -->
-<div id="login" class="lg-wrap" hidden>
-  <canvas id="mesa3d" aria-label="Mesa de sinuca em 3D. Clique na mesa para dar a tacada."></canvas>
-  <div class="lg-veu"></div>
-  <div class="lg-in">
-    <section class="lg-txt">
-      <div class="lg-marca">Black<span>.</span></div>
-      <span class="lg-eyebrow">Black Ball Sinuca · Painel de gestão</span>
-      <h1>A noite inteira<br>em números.</h1>
-      <p class="lg-lead">Venda, público, ticket e o que acontece hora a hora no salão. Black e Seven Lounge num lugar só.</p>
-      <form class="lg-card" id="fLogin" novalidate>
-        <label for="lEmail">E-mail<input id="lEmail" type="email" autocomplete="username" required placeholder="voce@email.com"></label>
-        <label for="lSenha">Senha<span class="lg-senha"><input id="lSenha" type="password" autocomplete="current-password" placeholder="Sua senha"><button type="button" id="lVer" aria-label="Mostrar senha">mostrar</button></span></label>
-        <button class="lg-btn" id="lEntrar" type="submit">Entrar</button>
-        <div class="lg-links"><button type="button" id="lLink">Receber link de acesso por e-mail</button><button type="button" id="lEsqueci">Esqueci minha senha</button></div>
+<div id="login" class="lgv" hidden>
+  <div class="lg-fundo" aria-hidden="true"><i class="lg-luz"></i><i class="lg-arco a1"></i><i class="lg-arco a2"></i><i class="lg-arco a3"></i></div>
+  <div class="lg-grade">
+    <section class="lg-esq">
+      <div class="lg-marca"><svg class="mk" viewBox="0 0 32 32" aria-hidden="true"><path d="M5.5 7.5h21c-1.2 6.6-5.3 10-10.5 10S6.7 14.1 5.5 7.5z"/><path d="M16 17.5V26M11 26.5h10"/><circle cx="21.5" cy="11.2" r="1.7" class="ol"/></svg><span class="app-nome">Gestão Bar</span></div>
+      <h1 class="lg-tit">Sua casa,<br><em>noite a noite.</em></h1>
+      <form class="lg-form" id="fLogin" novalidate>
+        <div class="lg-campo"><input id="lEmail" type="email" autocomplete="username" required placeholder=" "><label for="lEmail">E-mail</label></div>
+        <div class="lg-campo"><input id="lSenha" type="password" autocomplete="current-password" placeholder=" "><label for="lSenha">Senha</label><button type="button" id="lVer" aria-label="Mostrar senha"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+        <button class="lg-entrar" id="lEntrar" type="submit"><span>Entrar</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <div class="lg-alt"><button type="button" id="lEsqueci">Esqueci a senha</button><span aria-hidden="true">·</span><button type="button" id="lLink">Entrar com link no e-mail</button></div>
         <p class="lg-msg" id="lMsg" role="status" aria-live="polite"></p>
       </form>
-      <p class="lg-dica"><i></i>Clique na mesa para dar a tacada</p>
     </section>
-    <aside class="lg-chips" aria-hidden="true">
-      <div class="lg-chip lg-c1"><span class="ic8"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></span><span><b>Placar do mês</b><small>venda, público e ticket</small></span></div>
-      <div class="lg-chip lg-c2"><span class="ic8"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span><b>Mapa da noite</b><small>quando o bar mais pressiona</small></span></div>
-      <div class="lg-chip lg-c3"><span class="ic8"><svg viewBox="0 0 24 24"><path d="M7 20V10M12 20V4M17 20v-8"/><path d="M3 20h18"/></svg></span><span><b>Por que o mês foi assim</b><small>calendário, público e ticket</small></span></div>
-      <div class="lg-chip lg-c4"><span class="ic8"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M14.5 9a2.5 2.5 0 0 0-2.5-1.5c-1.7 0-2.8.9-2.8 2.1 0 2.9 5.6 1.6 5.6 4.6 0 1.2-1.2 2.3-2.8 2.3a2.8 2.8 0 0 1-2.7-1.7M12 6v1.5M12 16.5V18"/></svg></span><span><b>Dinheiro na mesa</b><small>o que dava para ter vendido</small></span></div>
-    </aside>
+
+    <section class="lg-palco" id="lgPalco" aria-hidden="true">
+      <div class="lg-cena" id="lgCena">
+        <div class="lg-fone" id="lgFone">
+          <div class="lg-ilha"></div>
+          <div class="lg-tela">
+            <!-- 1 · placar -->
+            <div class="tl on" data-i="0">
+              <div class="tl-top"><span>9:41</span><i></i></div>
+              <div class="tl-cab"><small>Outubro</small><b>Placar do mês</b></div>
+              <div class="tl-hero"><small>Venda</small><b>R$ 584 mil</b><em>▲ 9,4% vs out/25</em>
+                <svg viewBox="0 0 220 56" preserveAspectRatio="none"><defs><linearGradient id="lgG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#d9a040" stop-opacity=".45"/><stop offset="1" stop-color="#d9a040" stop-opacity="0"/></linearGradient></defs><path d="M0 44 L20 40 L40 42 L60 34 L80 36 L100 28 L120 31 L140 22 L160 25 L180 15 L200 18 L220 8 V56 H0Z" fill="url(#lgG)"/><path d="M0 44 L20 40 L40 42 L60 34 L80 36 L100 28 L120 31 L140 22 L160 25 L180 15 L200 18 L220 8" fill="none" stroke="#d9a040" stroke-width="2"/></svg></div>
+              <div class="tl-kpis"><div><small>Clientes</small><b>7.420</b></div><div><small>Ticket</small><b>R$ 78,70</b></div><div><small>Por noite</small><b>R$ 19 mil</b></div><div><small>Couvert</small><b>66%</b></div></div>
+            </div>
+            <!-- 2 · mapa da noite -->
+            <div class="tl" data-i="1">
+              <div class="tl-top"><span>9:41</span><i></i></div>
+              <div class="tl-cab"><small>Bar · média por noite</small><b>Mapa da noite</b></div>
+              <div class="tl-heat" id="lgHeat"></div>
+              <div class="tl-eixo"><span>18h</span><span>21h</span><span>0h</span><span>3h</span></div>
+              <div class="tl-pico"><i></i><span><small>Pico</small><b>Sábado · 00h30</b></span></div>
+            </div>
+            <!-- 3 · projeção -->
+            <div class="tl" data-i="2">
+              <div class="tl-top"><span>9:41</span><i></i></div>
+              <div class="tl-cab"><small>Projeção</small><b>Ano de 2026</b></div>
+              <div class="tl-hero"><small>Fechamento estimado</small><b>R$ 7,2 mi</b><em>▲ 8,1% sobre 2025</em></div>
+              <div class="tl-barras" id="lgBarras"></div>
+            </div>
+            <nav class="tl-nav"><i class="on"></i><i></i><i></i><i></i></nav>
+          </div>
+          <i class="lg-brilho"></i>
+        </div>
+        <div class="lg-sombra"></div>
+      </div>
+      <div class="lg-pts" id="lgPts"><i class="on"></i><i></i><i></i></div>
+    </section>
   </div>
 </div>
 
 <!-- ================= SEM ACESSO ================= -->
 <div id="semAcesso" class="estado" hidden>
-  <div><div class="bola8"></div><h2>Acesso ainda não liberado</h2><p id="semAcessoTxt">Sua conta foi criada, mas nenhuma casa foi liberada para você. Peça ao administrador do painel.</p><button class="btn" type="button" data-sair>Sair</button></div>
+  <div><div class="spin parado"></div><h2>Acesso ainda não liberado</h2><p id="semAcessoTxt">Sua conta foi criada, mas nenhuma casa foi liberada para você. Peça ao administrador do painel.</p><button class="btn" type="button" data-sair>Sair</button></div>
 </div>
 
 <!-- ================= APP ================= -->
@@ -59,8 +86,9 @@
   <header class="ah">
     <div class="ah-in">
       <div class="ah-l">
-        <span class="ah-marca">Black<span>.</span></span>
-        <button class="casa-sel" id="casaSel" type="button" aria-haspopup="true" aria-expanded="false"><i></i><span id="casaNome">…</span><svg viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3"/></svg></button>
+        <span class="ah-marca"><svg class="mk" viewBox="0 0 32 32" aria-hidden="true"><path d="M5.5 7.5h21c-1.2 6.6-5.3 10-10.5 10S6.7 14.1 5.5 7.5z"/><path d="M16 17.5V26M11 26.5h10"/><circle cx="21.5" cy="11.2" r="1.7" class="ol"/></svg><span class="app-nome">Gestão Bar</span></span>
+        <span class="ah-div" aria-hidden="true"></span>
+        <button class="casa-sel" id="casaSel" type="button" aria-haspopup="true" aria-expanded="false"><span class="mono" id="casaMono">·</span><span class="casa-txt"><small>Casa</small><b id="casaNome">…</b></span><svg viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3"/></svg></button>
         <div class="pop" id="casaPop" hidden></div>
       </div>
       <nav class="atabs" id="atabs" role="tablist" aria-label="Seções">
@@ -83,8 +111,8 @@
   </header>
 
   <main class="wrap">
-    <div id="carregando" class="estado"><div><div class="bola8 gira"></div><h2>Arrumando a mesa</h2><p id="carregandoTxt">Carregando as vendas…</p></div></div>
-    <div id="vazio" class="estado" hidden><div><div class="bola8"></div><h2>Nenhuma venda ainda</h2><p id="vazioTxt">Esta casa ainda não tem vendas importadas.</p><button class="btn ouro" type="button" id="vazioImp" hidden>Importar vendas</button></div></div>
+    <div id="carregando" class="estado"><div><div class="spin"></div><p id="carregandoTxt">Carregando…</p></div></div>
+    <div id="vazio" class="estado" hidden><div><div class="spin parado"></div><h2>Nenhuma venda ainda</h2><p id="vazioTxt">Esta casa ainda não tem vendas importadas.</p><button class="btn ouro" type="button" id="vazioImp" hidden>Importar vendas</button></div></div>
 
     <div id="paineis" hidden>
   <div id="tab-ger">
@@ -314,9 +342,7 @@
     </section>
 
     <footer>
-      <span>Vendas do PDV de cada casa, gravadas no Supabase.</span>
-      <span>Clientes = ENTRADA registrada na portaria.</span>
-      <span>Vendas entre 0h e 5h59 contam para a noite anterior.</span>
+      <span>Clientes = entradas registradas na portaria. Vendas até 5h59 contam para a noite anterior.</span>
       <span id="atualizado"></span>
     </footer>
   </main>
@@ -345,13 +371,12 @@
 <div id="tip" role="tooltip"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
 <script src="config.js"></script>
 <script src="js/dados.js"></script>
 <script src="js/painel.js"></script>
-<script src="js/login3d.js"></script>
+<script src="js/login.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

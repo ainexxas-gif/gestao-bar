@@ -1,15 +1,15 @@
-# Black · Painel de gestão
+# Gestão Bar
 
-Painel de vendas do **Black** e do **Seven Lounge**: login com mesa de sinuca em 3D, painel gerencial, comparativo 2025 × 2026, análises por horário, importação de vendas e controle de quem vê cada casa.
+Painel de gestão para bares e casas noturnas. Cada casa (hoje **Black** e **Seven Lounge**) tem painel gerencial, comparativo 2025 × 2026, análises por horário e importação de vendas, com controle de quem vê cada casa. O nome do app fica em `config.js` (`APP_NOME`).
 
 Site estático (HTML, CSS e JS puros) que lê e grava no **Supabase do AINEXXAS**. Hospedagem no **Render** (Static Site).
 
 ```
 index.html            login + app
-config.js             endereço e chave pública do Supabase (preencher)
+config.js             nome do app, endereço e chave pública do Supabase
 css/painel.css        visual dos painéis
-css/app.css           login 3D, cabeçalho, barra do celular, importação, usuários
-js/login3d.js         mesa de sinuca em Three.js
+css/app.css           login, cabeçalho, barra do celular, importação, usuários
+js/login.js           celular em 3D do login
 js/dados.js           converte o JSON do banco no formato dos painéis
 js/painel.js          painéis (Gerencial, Comparativo, Análises)
 js/app.js             login, casas, permissões, importação e usuários

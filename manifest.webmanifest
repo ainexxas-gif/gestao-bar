@@ -1,7 +1,7 @@
 {
-  "name": "Black · Painel de gestão",
-  "short_name": "Black",
-  "description": "Painel de vendas do Black e do Seven Lounge",
+  "name": "Gestão Bar",
+  "short_name": "Gestão Bar",
+  "description": "Gestão de bares e casas noturnas",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

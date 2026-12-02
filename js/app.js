@@ -6,11 +6,13 @@ const nf0 = new Intl.NumberFormat('pt-BR',{maximumFractionDigits:0});
 const brl = v => v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const BASE = location.origin + location.pathname;
+const APP = C.APP_NOME || 'Gestão Bar';
+document.querySelectorAll('.app-nome').forEach(e => e.textContent = APP); document.title = APP;
 
 function toast(msg, ms){ const t=$('toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('on'), ms||3200); }
 
 if(!C.SUPABASE_URL || /SEU-PROJETO/.test(C.SUPABASE_URL) || !window.supabase){
-  document.body.innerHTML = '<div class="estado"><div><div class="bola8"></div><h2>Falta configurar</h2><p>Preencha o arquivo <b>config.js</b> com o endereço e a chave anon public do Supabase do AINEXXAS.</p></div></div>';
+  document.body.innerHTML = '<div class="estado"><div><div class="spin parado"></div><h2>Falta configurar</h2><p>Preencha o arquivo <b>config.js</b> com o endereço e a chave pública do Supabase.</p></div></div>';
   return;
 }
 const sb = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY, { db:{schema:'paineis'}, auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:true} });
@@ -43,7 +45,7 @@ const traduz = e => {
   if(/Invalid API key|apikey|JWT/i.test(m)) return 'A chave do config.js foi recusada. Use a chave anon public (aba Legacy API Keys).';
   return m;
 };
-$('lVer').onclick = () => { const i=$('lSenha'); const v=i.type==='password'; i.type=v?'text':'password'; $('lVer').textContent=v?'ocultar':'mostrar'; };
+$('lVer').onclick = () => { const i=$('lSenha'); const v=i.type==='password'; i.type=v?'text':'password'; $('lVer').setAttribute('aria-pressed', String(v)); $('lVer').setAttribute('aria-label', v?'Ocultar senha':'Mostrar senha'); };
 $('fLogin').addEventListener('submit', async e => {
   e.preventDefault();
   const email=$('lEmail').value.trim(), senha=$('lSenha').value;
@@ -53,8 +55,7 @@ $('fLogin').addEventListener('submit', async e => {
   $('lEntrar').disabled=false;
   if(error){ lMsg(traduz(error), 'err'); console.warn('login', error); return; }
   lMsg('');
-  if(window.mesa3d) window.mesa3d.tacadaFinal();
-  setTimeout(()=>entrar(data.user), 650);
+  entrar(data.user);
 });
 $('lLink').onclick = async () => {
   const email=$('lEmail').value.trim(); if(!email){ lMsg('Digite o seu e-mail primeiro.', 'err'); $('lEmail').focus(); return; }
@@ -72,7 +73,7 @@ document.querySelectorAll('[data-sair]').forEach(b => b.onclick = async () => { 
 
 function mostrarLogin(){
   $('app').hidden=true; $('semAcesso').hidden=true; $('login').hidden=false; document.body.classList.add('no-scroll');
-  if(window.mesa3d) window.mesa3d.retomar();
+  if(window.vitrine) window.vitrine.retomar();
   setTimeout(()=>$('lEmail').focus(), 400);
 }
 
@@ -106,7 +107,7 @@ document.addEventListener('keydown', e => { if(e.key==='Escape') document.queryS
 async function entrar(user){
   S.user = user;
   $('login').classList.add('lg-sai');
-  setTimeout(()=>{ $('login').hidden=true; $('login').classList.remove('lg-sai'); document.body.classList.remove('no-scroll'); if(window.mesa3d) window.mesa3d.parar(); }, 700);
+  setTimeout(()=>{ $('login').hidden=true; $('login').classList.remove('lg-sai'); document.body.classList.remove('no-scroll'); if(window.vitrine) window.vitrine.parar(); }, 700);
   await sb.rpc('garantir_perfil');
   const [pf, cs, ac] = await Promise.all([
     sb.from('perfis').select('*').eq('user_id', user.id).maybeSingle(),
@@ -145,9 +146,10 @@ async function entrar(user){
 }
 
 function montarCasas(){
-  $('casaNome').textContent = S.casa.nome;
+  const mono = n => esc((n||'?').trim()[0].toUpperCase());
+  $('casaNome').textContent = S.casa.nome; $('casaMono').textContent = (S.casa.nome||'?').trim()[0].toUpperCase();
   $('casaSel').disabled = S.casas.length < 2;
-  $('casaPop').innerHTML = S.casas.map(c => `<button type="button" data-slug="${esc(c.slug)}" aria-current="${c.id===S.casa.id}"><span class="bola8" style="width:22px;height:22px;margin:0;box-shadow:none"></span>${esc(c.nome)}</button>`).join('');
+  $('casaPop').innerHTML = S.casas.map(c => `<button type="button" data-slug="${esc(c.slug)}" aria-current="${c.id===S.casa.id}"><span class="mono">${mono(c.nome)}</span>${esc(c.nome)}</button>`).join('');
   $('casaPop').querySelectorAll('button').forEach(b => b.onclick = () => {
     try{ localStorage.setItem('black-casa', b.dataset.slug); localStorage.setItem('black-aba', S.aba); }catch(e){}
     location.reload();
@@ -187,7 +189,7 @@ $('vazioImp').onclick = () => mostrarAba('importar');
 
 async function carregarCasa(){
   $('carregando').hidden=false; $('paineis').hidden=true; $('vazio').hidden=true;
-  $('carregandoTxt').textContent = `Carregando as vendas de ${S.casa.nome}…`;
+  $('carregandoTxt').textContent = S.casa.nome;
   const { data, error } = await sb.rpc('painel', { p_casa: S.casa.id });
   $('carregando').hidden=true;
   if(error){ S.payload = {cube:[]}; $('vazioTxt').textContent = 'Não foi possível carregar: ' + traduz(error); }
