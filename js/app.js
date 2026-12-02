@@ -169,6 +169,12 @@ function montarAbas(){
 }
 function mostrarAba(a){
   const v = abasVisiveis(); if(!v.includes(a)) a = 'gerencial';
+  // dados mudaram (importação ou categorias): recarrega o painel da casa importada
+  if(['gerencial','geral','analises'].includes(a) && S.sujo){
+    const c = S.casas.find(x=>x.id===S.sujo) || S.casa;
+    try{ localStorage.setItem('black-casa', c.slug); localStorage.setItem('black-aba', a); }catch(e){}
+    location.reload(); return;
+  }
   S.aba = a; try{ localStorage.setItem('black-aba', a); }catch(e){}
   document.querySelectorAll('#atabs .atab, #bnav button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.v===a)));
   const painel = ['gerencial','geral','analises'].includes(a);
@@ -362,7 +368,8 @@ async function importar(){
     bar.style.width='100%';
     txt.innerHTML = `<b style="color:var(--good)">Pronto.</b> ${nf0.format(total)} vendas importadas. <button class="btn mini" type="button" id="impVer">Ver o painel</button>`;
     $('impVer').onclick = () => { try{ localStorage.setItem('black-casa', S.casas.find(c=>c.id===casa).slug); localStorage.setItem('black-aba','gerencial'); }catch(e){} location.reload(); };
-    toast('Importação concluída.');
+    S.sujo = casa;
+    toast('Importação concluída. Os painéis já mostram os dados novos.');
     listarSemCategoria(); listarHistorico();
   }catch(err){
     txt.innerHTML = `<span style="color:var(--bad)">Parou com erro: ${esc(traduz(err))}</span>. Pode importar o mesmo arquivo de novo: o período é limpo antes de gravar.`;
@@ -395,6 +402,7 @@ async function listarSemCategoria(){
       sb.from('vendas_itens').select('data_operacional').eq('casa_id',casa).order('data_operacional',{ascending:false}).limit(1)]);
     if(a && a.length){ const ms = meses(a[0].data_operacional, b[0].data_operacional);
       for(const [k,[x,y]] of ms.entries()){ $('salvaTxt').textContent=`Recalculando ${x.slice(0,7)} (${k+1} de ${ms.length})…`; await sb.rpc('recalcular', { p_casa:casa, p_de:x, p_ate:y }); } }
+    S.sujo = casa;
     toast('Categorias salvas e painel recalculado.'); listarSemCategoria();
   };
 }
